@@ -8,3 +8,5 @@ huggingface-hub
 faiss-cpu
 pypdf
 python-dotenv
+sentence-transformers
+torch
