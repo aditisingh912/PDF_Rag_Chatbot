@@ -11,9 +11,7 @@ from src.retriever import create_retriever
 from src.llm import get_llm
 
 
-# =========================================================
-# PAGE CONFIG
-# =========================================================
+
 
 st.set_page_config(
     page_title="PDF RAG Assistant",
@@ -22,9 +20,7 @@ st.set_page_config(
 )
 
 
-# =========================================================
-# CUSTOM CSS
-# =========================================================
+
 
 st.markdown(
     """
@@ -48,9 +44,7 @@ st.markdown(
 )
 
 
-# =========================================================
-# SESSION STATE
-# =========================================================
+
 
 if "messages" not in st.session_state:
     st.session_state.messages = []
@@ -71,9 +65,7 @@ if "processed" not in st.session_state:
     st.session_state.processed = False
 
 
-# =========================================================
-# SIDEBAR
-# =========================================================
+
 
 with st.sidebar:
 
@@ -136,9 +128,6 @@ with st.sidebar:
         )
 
 
-# =========================================================
-# MAIN HEADER
-# =========================================================
 
 st.markdown(
     '<div class="main-title">📄 PDF RAG Assistant</div>',
@@ -153,16 +142,10 @@ st.markdown(
 )
 
 
-# =========================================================
-# PROCESS MULTIPLE PDFs
-# =========================================================
 
 if uploaded_files:
 
-    # -----------------------------------------------------
-    # Create unique ID based on PDF content
-    # -----------------------------------------------------
-
+    
     pdf_hashes = []
 
     for file in uploaded_files:
@@ -181,10 +164,7 @@ if uploaded_files:
     )
 
 
-    # -----------------------------------------------------
-    # Process only when PDF collection changes
-    # -----------------------------------------------------
-
+    
     if (
         st.session_state.pdf_id
         != current_pdf_id
@@ -201,10 +181,7 @@ if uploaded_files:
                 all_documents = []
 
 
-                # =================================================
-                # PROCESS EACH PDF
-                # =================================================
-
+                
                 for uploaded_file in uploaded_files:
 
                     # Save temporary PDF
@@ -228,18 +205,11 @@ if uploaded_files:
                         )
 
 
-                    # ---------------------------------------------
-                    # Load PDF
-                    # ---------------------------------------------
-
+                    
                     documents = load_pdf(
                         pdf_path
                     )
 
-
-                    # ---------------------------------------------
-                    # Add PDF filename to metadata
-                    # ---------------------------------------------
 
                     for doc in documents:
 
@@ -254,36 +224,25 @@ if uploaded_files:
                     )
 
 
-                # =================================================
-                # CREATE CHUNKS FROM ALL PDFs
-                # =================================================
-
+                
                 chunks = create_chunks(
                     all_documents
                 )
 
 
-                # =================================================
-                # CREATE EMBEDDINGS
-                # =================================================
+               
 
                 embeddings = get_embeddings()
 
 
-                # =================================================
-                # CREATE FAISS VECTOR STORE
-                # =================================================
-
+                
                 vector_store = create_vector_store(
                     chunks,
                     embeddings
                 )
 
 
-                # =================================================
-                # CREATE RETRIEVER
-                # =================================================
-
+                
                 st.session_state.retriever = (
                     create_retriever(
                         vector_store
@@ -291,16 +250,11 @@ if uploaded_files:
                 )
 
 
-                # =================================================
-                # LOAD LLM
-                # =================================================
-
+                
                 st.session_state.llm = get_llm()
 
 
-                # =================================================
-                # SAVE PDF INFORMATION
-                # =================================================
+               
 
                 st.session_state.pdf_id = (
                     current_pdf_id
@@ -345,9 +299,6 @@ if uploaded_files:
                     )
 
 
-# =========================================================
-# WELCOME MESSAGE
-# =========================================================
 
 if not st.session_state.messages:
 
@@ -361,9 +312,6 @@ if not st.session_state.messages:
     )
 
 
-# =========================================================
-# DISPLAY CHAT HISTORY
-# =========================================================
 
 for message in st.session_state.messages:
 
@@ -376,10 +324,7 @@ for message in st.session_state.messages:
         )
 
 
-        # ---------------------------------------------
-        # Show sources
-        # ---------------------------------------------
-
+        
         if (
             message["role"] == "assistant"
             and "sources" in message
@@ -401,25 +346,16 @@ for message in st.session_state.messages:
                         )
 
 
-# =========================================================
-# CHAT INPUT
-# =========================================================
 
 question = st.chat_input(
     "Ask a question about your PDF..."
 )
 
 
-# =========================================================
-# ANSWER QUESTION
-# =========================================================
 
 if question:
 
-    # -----------------------------------------------------
-    # Check PDF
-    # -----------------------------------------------------
-
+    
     if not st.session_state.processed:
 
         st.warning(
@@ -429,10 +365,7 @@ if question:
         st.stop()
 
 
-    # =====================================================
-    # SHOW USER QUESTION
-    # =====================================================
-
+   
     with st.chat_message(
         "user"
     ):
@@ -451,10 +384,7 @@ if question:
     )
 
 
-    # =====================================================
-    # GENERATE ANSWER
-    # =====================================================
-
+    
     with st.chat_message(
         "assistant"
     ):
@@ -465,10 +395,7 @@ if question:
 
             try:
 
-                # -----------------------------------------
-                # Retrieve relevant documents
-                # -----------------------------------------
-
+                
                 relevant_docs = (
                     st.session_state
                     .retriever
@@ -478,20 +405,14 @@ if question:
                 )
 
 
-                # -----------------------------------------
-                # Create context
-                # -----------------------------------------
-
+                
                 context = "\n\n".join(
                     doc.page_content
                     for doc in relevant_docs
                 )
 
 
-                # -----------------------------------------
-                # Collect sources
-                # -----------------------------------------
-
+                
                 sources = set()
 
 
@@ -519,10 +440,6 @@ if question:
                             source_file
                         )
 
-
-                # =================================================
-                # HUGGING FACE LLM
-                # =================================================
 
                 response = (
                     st.session_state
@@ -580,10 +497,6 @@ Answer clearly and concisely:
                 )
 
 
-                # =================================================
-                # GET ANSWER
-                # =================================================
-
                 answer = (
                     response
                     .choices[0]
@@ -592,19 +505,13 @@ Answer clearly and concisely:
                 )
 
 
-                # =================================================
-                # DISPLAY ANSWER
-                # =================================================
-
+                
                 st.markdown(
                     answer
                 )
 
 
-                # =================================================
-                # DISPLAY SOURCES
-                # =================================================
-
+                
                 if sources:
 
                     with st.expander(
@@ -619,10 +526,6 @@ Answer clearly and concisely:
                                 f"📄 {source}"
                             )
 
-
-                # =================================================
-                # SAVE ASSISTANT MESSAGE
-                # =================================================
 
                 st.session_state.messages.append(
                     {
